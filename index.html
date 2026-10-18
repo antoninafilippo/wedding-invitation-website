@@ -481,7 +481,8 @@
     }
 
     html[lang="uk"] .stay-details {
-      display: none;
+      display: grid;
+      margin-top: 1.5rem;
     }
 
     html[lang="uk"] .attire-grid {
@@ -730,6 +731,127 @@
 
     html:not([lang="uk"]) #classic-attire-card {
       display: none;
+    }
+
+    .traditions-section {
+      position: relative;
+    }
+
+    html[lang="uk"] .traditions-section,
+    html[lang="uk"] #nav-traditions {
+      display: none !important;
+    }
+
+    .traditions-intro {
+      max-width: 720px;
+      margin: 0 auto 2.75rem;
+      text-align: center;
+    }
+
+    .traditions-intro .kicker,
+    .traditions-intro h2 {
+      text-align: center;
+    }
+
+    .traditions-intro h2 {
+      margin: 0;
+      color: var(--blue-deep);
+      font-size: clamp(2.1rem, 4vw, 3.05rem);
+      font-weight: 400;
+      line-height: 1.18;
+    }
+
+    .traditions-intro p:not(.kicker) {
+      margin: 1.15rem 0 0;
+      color: var(--ink-soft);
+      font-family: Arial, sans-serif;
+      font-size: 0.98rem;
+      line-height: 1.85;
+    }
+
+    .traditions-intro::before {
+      content: "";
+      display: block;
+      width: 92px;
+      height: 14px;
+      margin: 0 auto 1.15rem;
+      background-image: url("decorative-assets/embroidery-divider-horizontal.png");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
+      opacity: 0.72;
+    }
+
+    .tradition-block {
+      display: grid;
+      grid-template-columns: minmax(140px, 0.72fr) minmax(0, 1.28fr);
+      gap: clamp(1.5rem, 4vw, 3.2rem);
+      align-items: center;
+      margin: 0 auto;
+      padding: clamp(1.35rem, 3vw, 2rem) 0;
+      max-width: 980px;
+    }
+
+    .tradition-block--reverse {
+      grid-template-columns: minmax(0, 1.28fr) minmax(140px, 0.72fr);
+    }
+
+    .tradition-block--reverse .tradition-figure {
+      order: 2;
+    }
+
+    .tradition-block--reverse .tradition-copy {
+      order: 1;
+    }
+
+    .tradition-figure {
+      margin: 0;
+      justify-self: center;
+      width: min(100%, 260px);
+    }
+
+    .tradition-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    .tradition-copy h3 {
+      margin: 0 0 0.75rem;
+      color: var(--blue-deep);
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      font-weight: 400;
+      line-height: 1.3;
+    }
+
+    .tradition-copy p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-family: Arial, sans-serif;
+      font-size: 0.96rem;
+      line-height: 1.8;
+    }
+
+    .tradition-family-note {
+      margin: 1.15rem 0 0;
+      padding: 1rem 1.15rem;
+      border: 1px solid rgba(181, 146, 87, 0.35);
+      border-left: 3px solid var(--terracotta);
+      background: rgba(250, 249, 238, 0.88);
+    }
+
+    .tradition-family-note h4 {
+      margin: 0 0 0.45rem;
+      color: var(--blue-deep);
+      font-size: 1.05rem;
+      font-weight: 400;
+    }
+
+    .tradition-family-note p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.7;
     }
 
     .rsvp {
@@ -1513,10 +1635,35 @@
         grid-template-columns: 1fr;
       }
 
+      .tradition-block,
+      .tradition-block--reverse {
+        grid-template-columns: 1fr;
+        gap: 1.15rem;
+        padding-top: 1.5rem;
+        padding-bottom: 1.5rem;
+        text-align: center;
+      }
+
+      .tradition-block--reverse .tradition-figure,
+      .tradition-block .tradition-figure {
+        order: 1;
+        width: min(100%, 220px);
+      }
+
+      .tradition-block--reverse .tradition-copy,
+      .tradition-block .tradition-copy {
+        order: 2;
+      }
+
+      .tradition-family-note {
+        text-align: left;
+      }
+
       .location-grid,
       .blue-section .section,
       .stay-grid,
-      .attire-grid {
+      .attire-grid,
+      .traditions-section {
         padding-left: clamp(1.1rem, 5vw, 2rem);
         padding-right: clamp(1.1rem, 5vw, 2rem);
       }
@@ -1721,6 +1868,7 @@
         <a href="#invitation" id="nav-invitation">Invitation</a>
         <a href="#location" id="nav-location">Location</a>
         <a href="#weekend" id="nav-weekend">Weekend</a>
+        <a href="#traditions" id="nav-traditions">Traditions</a>
         <a href="#attire" id="nav-attire">Attire</a>
         <a href="#rsvp" id="nav-rsvp">RSVP</a>
       </nav>
@@ -1773,7 +1921,7 @@ Looking forward to celebrating with you.</p>
       <div class="location-copy">
         <p class="kicker" id="location-kicker">The location</p>
         <h2 id="location-title">Eco-resort Izki, in the Carpathians</h2>
-        <p id="location-copy">We will celebrate at Izki, a mountain eco-resort in Zakarpattia, western Ukraine — nestled among forested hills and open Carpathian views. It is in the region where Antonina was born, which makes it an especially meaningful place for us to bring everyone together.
+        <p id="location-copy">We will celebrate at Izki, a mountain eco-resort in Zakarpattia, western Ukraine — nestled among forested hills and open Carpathian views. It is close to the Ivano-Frankivsk region where Antonina was born, which makes celebrating in the Carpathians especially meaningful for us.
 
 Izki offers a warm, nature-filled setting for our wedding days: comfortable accommodation, space to gather outdoors, and the quiet beauty of the mountains around us.</p>
         <p class="detail-line" id="location-detail">Izki · Khust district, Zakarpattia</p>
@@ -1834,6 +1982,68 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
           </article>
         </div>
       </div>
+    </section>
+
+    <section class="section traditions-section" id="traditions" aria-labelledby="traditions-title">
+      <div class="traditions-intro">
+        <p class="kicker" id="traditions-kicker">Ukrainian Wedding 101</p>
+        <h2 id="traditions-title">A little guide for our international guests</h2>
+        <p id="traditions-copy">Our wedding will include several Ukrainian traditions that are especially meaningful to us and our families. Here is a little guide so you will know what is happening — although we are keeping a few surprises for the day itself.</p>
+      </div>
+
+      <article class="tradition-block">
+        <figure class="tradition-figure">
+          <img id="tradition-img-1" src="new-image-assets-for-chosen-location/ukrainian_wedding_101_assets/01_vinchannya_crowning.png" alt="Ukrainian church crowning ceremony">
+        </figure>
+        <div class="tradition-copy">
+          <h3 id="tradition-1-title">Вінчання · The Crowning</h3>
+          <p id="tradition-1-copy">The church ceremony is the spiritual heart of a traditional Ukrainian wedding. During the vinchannya, the bride and groom are crowned as a symbol of their union and the beginning of their married life together.</p>
+        </div>
+      </article>
+
+      <article class="tradition-block tradition-block--reverse">
+        <figure class="tradition-figure">
+          <img id="tradition-img-2" src="new-image-assets-for-chosen-location/ukrainian_wedding_101_assets/02_parents_blessing.png" alt="Parents blessing the newlyweds">
+        </figure>
+        <div class="tradition-copy">
+          <h3 id="tradition-2-title">Благословіння батьків · The Parents’ Blessing</h3>
+          <p id="tradition-2-copy">Before beginning their married life, the couple receives the blessing of their parents. It is a quiet and meaningful moment that symbolises the joining of two families and their wishes for the couple’s future together.</p>
+        </div>
+      </article>
+
+      <article class="tradition-block">
+        <figure class="tradition-figure">
+          <img id="tradition-img-3" src="new-image-assets-for-chosen-location/ukrainian_wedding_101_assets/03_korovai.png" alt="Traditional Ukrainian korovai wedding bread">
+        </figure>
+        <div class="tradition-copy">
+          <h3 id="tradition-3-title">Коровай · The Wedding Bread</h3>
+          <p id="tradition-3-copy">The korovai is a decorated ceremonial bread symbolising family, prosperity and abundance. After the ceremony, we will be welcomed with it — followed by a small competition to see who manages to take the bigger bite.</p>
+        </div>
+      </article>
+
+      <article class="tradition-block tradition-block--reverse">
+        <figure class="tradition-figure">
+          <img id="tradition-img-4" src="new-image-assets-for-chosen-location/ukrainian_wedding_101_assets/04_wreath_to_headscarf.png" alt="Bride’s wreath being replaced with a traditional headscarf">
+        </figure>
+        <div class="tradition-copy">
+          <h3 id="tradition-4-title">Вінок і хустина · From Wreath to Headscarf</h3>
+          <p id="tradition-4-copy">Later in the evening, the bride’s wreath is removed and replaced with a traditional headscarf. The ritual symbolises the transition into married life and is one of the most emotional family moments of a Ukrainian wedding.</p>
+          <aside class="tradition-family-note">
+            <h4 id="tradition-family-title">A family tradition ❤️</h4>
+            <p id="tradition-family-copy">Instead of throwing the bouquet, we will recreate a tradition from the bride’s parents’ wedding. After the wreath ceremony, the unmarried girls will try to be the first to sit on the cushion used by the newlyweds. According to family tradition, she might just be the next one to marry.</p>
+          </aside>
+        </div>
+      </article>
+
+      <article class="tradition-block">
+        <figure class="tradition-figure">
+          <img id="tradition-img-5" src="new-image-assets-for-chosen-location/ukrainian_wedding_101_assets/05_ukrainian_wedding_dancing.png" alt="Guests dancing at a Ukrainian wedding">
+        </figure>
+        <div class="tradition-copy">
+          <h3 id="tradition-5-title">Танці · Ukrainian Wedding Dancing</h3>
+          <p id="tradition-5-copy">Ukrainian weddings are made to be joined, not just watched. Expect circle dances, traditional melodies and a few playful customs along the way. No previous experience is needed — just follow the Ukrainians next to you.</p>
+        </div>
+      </article>
     </section>
 
     <section class="section stay-grid" aria-labelledby="stay-title">
@@ -1922,6 +2132,7 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
         navInvitation: "Invitation",
         navLocation: "Location",
         navWeekend: "Weekend",
+        navTraditions: "Traditions",
         navAttire: "Attire",
         navRsvp: "RSVP",
         heroKicker: "Wedding celebration",
@@ -1933,7 +2144,7 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
         invitationCopy: "We’re happy to invite you to celebrate our wedding with us\nin the heart of the Carpathian Mountains.\n\nFrom May 14 to 17, 2027,\nwe’ll spend a few days together surrounded by nature,\nfresh mountain air, good food, music, and great company.\n\nWe would love for you to be part of these special days\nand create unforgettable memories together.\n\nLooking forward to celebrating with you.",
         locationKicker: "The location",
         locationTitle: "Eco-resort Izki, in the Carpathians",
-        locationCopy: "We will celebrate at Izki, a mountain eco-resort in Zakarpattia, western Ukraine — nestled among forested hills and open Carpathian views. It is in the region where Antonina was born, which makes it an especially meaningful place for us to bring everyone together.\n\nIzki offers a warm, nature-filled setting for our wedding days: comfortable accommodation, space to gather outdoors, and the quiet beauty of the mountains around us.",
+        locationCopy: "We will celebrate at Izki, a mountain eco-resort in Zakarpattia, western Ukraine — nestled among forested hills and open Carpathian views. It is close to the Ivano-Frankivsk region where Antonina was born, which makes celebrating in the Carpathians especially meaningful for us.\n\nIzki offers a warm, nature-filled setting for our wedding days: comfortable accommodation, space to gather outdoors, and the quiet beauty of the mountains around us.",
         locationDetail: "Izki · Khust district, Zakarpattia",
         mapAlt: "Map showing Izki in the Carpathians of western Ukraine",
         venuePhoto1Alt: "Mountain landscape and wooden cabins at Izki",
@@ -1955,6 +2166,26 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
         mondayDate: "Monday, 17 May",
         mondayTitle: "Departure",
         mondayCopy: "Farewells and guest departures.",
+        traditionsKicker: "Ukrainian Wedding 101",
+        traditionsTitle: "A little guide for our international guests",
+        traditionsCopy: "Our wedding will include several Ukrainian traditions that are especially meaningful to us and our families. Here is a little guide so you will know what is happening — although we are keeping a few surprises for the day itself.",
+        tradition1Title: "Вінчання · The Crowning",
+        tradition1Copy: "The church ceremony is the spiritual heart of a traditional Ukrainian wedding. During the vinchannya, the bride and groom are crowned as a symbol of their union and the beginning of their married life together.",
+        tradition1Alt: "Ukrainian church crowning ceremony",
+        tradition2Title: "Благословіння батьків · The Parents’ Blessing",
+        tradition2Copy: "Before beginning their married life, the couple receives the blessing of their parents. It is a quiet and meaningful moment that symbolises the joining of two families and their wishes for the couple’s future together.",
+        tradition2Alt: "Parents blessing the newlyweds",
+        tradition3Title: "Коровай · The Wedding Bread",
+        tradition3Copy: "The korovai is a decorated ceremonial bread symbolising family, prosperity and abundance. After the ceremony, we will be welcomed with it — followed by a small competition to see who manages to take the bigger bite.",
+        tradition3Alt: "Traditional Ukrainian korovai wedding bread",
+        tradition4Title: "Вінок і хустина · From Wreath to Headscarf",
+        tradition4Copy: "Later in the evening, the bride’s wreath is removed and replaced with a traditional headscarf. The ritual symbolises the transition into married life and is one of the most emotional family moments of a Ukrainian wedding.",
+        tradition4Alt: "Bride’s wreath being replaced with a traditional headscarf",
+        traditionFamilyTitle: "A family tradition ❤️",
+        traditionFamilyCopy: "Instead of throwing the bouquet, we will recreate a tradition from the bride’s parents’ wedding. After the wreath ceremony, the unmarried girls will try to be the first to sit on the cushion used by the newlyweds. According to family tradition, she might just be the next one to marry.",
+        tradition5Title: "Танці · Ukrainian Wedding Dancing",
+        tradition5Copy: "Ukrainian weddings are made to be joined, not just watched. Expect circle dances, traditional melodies and a few playful customs along the way. No previous experience is needed — just follow the Ukrainians next to you.",
+        tradition5Alt: "Guests dancing at a Ukrainian wedding",
         stayKicker: "Travel & stay",
         stayTitle: "Your journey to Izki",
         stayCopy: "We will share practical information for the journey, arrival, accommodation, and the days together at Izki. For international guests, a separate form will help us plan airport transfers.",
@@ -1985,6 +2216,7 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
         navInvitation: "Invito",
         navLocation: "Luogo",
         navWeekend: "Programma",
+        navTraditions: "Tradizioni",
         navAttire: "Abbigliamento",
         navRsvp: "Conferma",
         heroKicker: "Il nostro matrimonio",
@@ -1996,7 +2228,7 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
         invitationCopy: "Siamo felici di invitarvi a festeggiare il nostro matrimonio\nnel cuore dei Carpazi.\n\nDal 14 al 17 maggio 2027,\ntrascorreremo alcuni giorni insieme tra natura,\naria di montagna, buon cibo, musica e bella compagnia.\n\nCi farebbe davvero piacere condividere con voi\nquesti giorni speciali e creare insieme ricordi indimenticabili.\n\nNon vediamo l’ora di festeggiare insieme a voi.",
         locationKicker: "Il luogo",
         locationTitle: "Eco-resort Izki, nei Carpazi",
-        locationCopy: "Festeggeremo a Izki, un eco-resort di montagna in Transcarpazia, nell'Ucraina occidentale — tra colline boscose e ampi panorami carpatini. È la regione in cui è nata Antonina, e per questo per noi è un luogo particolarmente significativo in cui riunire le persone a cui vogliamo bene.\n\nIzki offre un contesto caldo e immerso nella natura per i giorni del matrimonio: una sistemazione confortevole, spazi per stare insieme all'aperto e la quiete delle montagne intorno a noi.",
+        locationCopy: "Festeggeremo a Izki, un eco-resort di montagna in Transcarpazia, nell'Ucraina occidentale — tra colline boscose e ampi panorami carpatini. È vicino alla regione di Ivano-Frankivsk, dove è nata Antonina, e per questo celebrare nei Carpazi ha per noi un significato particolare.\n\nIzki offre un contesto caldo e immerso nella natura per i giorni del matrimonio: una sistemazione confortevole, spazi per stare insieme all'aperto e la quiete delle montagne intorno a noi.",
         locationDetail: "Izki · Distretto di Khust, Transcarpazia",
         mapAlt: "Mappa che indica Izki nei Carpazi dell'Ucraina occidentale",
         venuePhoto1Alt: "Paesaggio montano e baita di legno a Izki",
@@ -2018,6 +2250,26 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
         mondayDate: "Lunedì 17 maggio",
         mondayTitle: "Partenza",
         mondayCopy: "Saluti e partenza degli ospiti.",
+        traditionsKicker: "Matrimonio ucraino: piccola guida",
+        traditionsTitle: "Una breve introduzione per i nostri ospiti italiani",
+        traditionsCopy: "Il nostro matrimonio includerà alcune tradizioni ucraine particolarmente importanti per noi e per le nostre famiglie. Ecco una piccola guida per capire meglio ciò che vedrete durante la giornata — anche se qualche sorpresa preferiamo lasciarla per il matrimonio.",
+        tradition1Title: "Вінчання · L’incoronazione",
+        tradition1Copy: "La cerimonia in chiesa è il cuore spirituale del matrimonio tradizionale ucraino. Durante il vinchannya, gli sposi vengono incoronati come simbolo della loro unione e dell’inizio della loro vita matrimoniale.",
+        tradition1Alt: "Cerimonia ucraina dell’incoronazione degli sposi",
+        tradition2Title: "Благословіння батьків · La benedizione dei genitori",
+        tradition2Copy: "Prima di iniziare la loro vita insieme, gli sposi ricevono la benedizione dei genitori. È un momento intimo e significativo che simboleggia l’unione di due famiglie e i loro auguri per il futuro della coppia.",
+        tradition2Alt: "Benedizione degli sposi da parte dei genitori",
+        tradition3Title: "Коровай · Il pane nuziale",
+        tradition3Copy: "Il korovai è un pane cerimoniale decorato che simboleggia famiglia, prosperità e abbondanza. Dopo la cerimonia saremo accolti con il korovai — seguito da una piccola sfida per vedere chi riuscirà a prenderne il boccone più grande.",
+        tradition3Alt: "Tradizionale pane nuziale ucraino korovai",
+        tradition4Title: "Вінок і хустина · Dalla corona di fiori al foulard",
+        tradition4Copy: "Più tardi durante la serata, la corona di fiori della sposa viene tolta e sostituita con un tradizionale foulard. Il rito simboleggia il passaggio alla vita matrimoniale ed è uno dei momenti familiari più emozionanti del matrimonio ucraino.",
+        tradition4Alt: "La corona di fiori della sposa sostituita dal foulard tradizionale",
+        traditionFamilyTitle: "Una tradizione di famiglia ❤️",
+        traditionFamilyCopy: "Al posto del lancio del bouquet, riproporremo una tradizione del matrimonio dei genitori della sposa. Dopo il rito della corona, le ragazze non sposate cercheranno di essere le prime a sedersi sul cuscino usato dagli sposi. Secondo la tradizione di famiglia, potrebbe essere proprio lei la prossima a sposarsi.",
+        tradition5Title: "Танці · I balli del matrimonio ucraino",
+        tradition5Copy: "A un matrimonio ucraino non si guarda soltanto: si partecipa. Aspettatevi balli in cerchio, melodie tradizionali e qualche usanza giocosa. Non serve conoscere i passi — basta seguire gli ucraini accanto a voi.",
+        tradition5Alt: "Ospiti che ballano durante un matrimonio ucraino",
         stayKicker: "Viaggio e soggiorno",
         stayTitle: "Il vostro viaggio verso Izki",
         stayCopy: "Condivideremo le informazioni pratiche per il viaggio, l’arrivo, il soggiorno e i giorni insieme a Izki. Per gli ospiti internazionali, un modulo separato ci aiuterà a organizzare i trasferimenti dall’aeroporto.",
@@ -2059,7 +2311,7 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
         invitationCopy: "15 травня 2027 року в житті двох людей, що люблять один одного\nвідбудеться одна з найважливіших подій,\nсвідками якої ми просимо Вас бути\nі розділити радість цього дня разом із нами.\n\nСеред карпатських гір в Ізках\nми зберемо найдорожчих людей,\nщоб разом відсвяткувати\nстворення нашої сім’ї.\n\nНа вас чекатимуть\nтепла атмосфера, смачна гостина,\nмузика, гори та незабутні\nдні разом.",
         locationKicker: "Локація",
         locationTitle: "Екокурорт «Ізки» в Карпатах",
-        locationCopy: "Святкування відбудеться в Ізках — гірському екокурорті в Закарпатті, серед лісистих пагорбів і карпатських краєвидів. Це рідний для Антоніни край, тому для нас особливо важливо зібрати тут найближчих людей.\n\nІзки дають теплу, природну атмосферу для наших весільних днів: комфортне проживання, простір для спільних зустрічей просто неба та спокій гір навколо.",
+        locationCopy: "Святкування відбудеться в Ізках — гірському екокурорті в Закарпатті, серед лісистих пагорбів і карпатських краєвидів. Ізки неподалік від Івано-Франківської області, звідки родом Антоніна, тому для нас особливо важливо зібрати тут найближчих людей.\n\nІзки дають теплу, природну атмосферу для наших весільних днів: комфортне проживання, простір для спільних зустрічей просто неба та спокій гір навколо.",
         locationDetail: "Ізки · Хустський район, Закарпаття",
         mapAlt: "Мапа з позначенням Ізок у Карпатах на заході України",
         venuePhoto1Alt: "Гірський краєвид і дерев'яні будиночки в Ізках",
@@ -2083,11 +2335,11 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
         mondayCopy: "Прощання та від'їзд гостей.",
         stayKicker: "Організаційні деталі",
         stayTitle: "Подбаємо про ваше перебування",
-        stayCopy: "Ми надішлемо адресу, інформацію про заїзд, формат святкування та інші практичні моменти ближче до дати. Проживання організуємо в Ізках з 14 по 17 травня.",
+        stayCopy: "Нижче — короткі орієнтири, як дістатися до Ізок автомобілем, та інформація про проживання. Ближче до дати надішлемо точну адресу заїзду та інші практичні деталі.",
         accommodationTitle: "Проживання",
         accommodationCopy: "Проживання з п'ятниці по понеділок ми організуємо й оплатимо на території комплексу.",
-        journeyTitle: "Деталі",
-        journeyCopy: "Ближче до дати ми окремо повідомимо про час заїзду, формат святкування та інші практичні моменти.",
+        journeyTitle: "Як дістатися",
+        journeyCopy: "Зі Львова до Ізок близько 3 годин їзди автомобілем (~200 км). З Івано-Франківська — приблизно 2–2,5 години. Зі східної України, наприклад з Конотопа чи околиць, дорога довша: орієнтовно 15–18 годин автомобілем через Київ. Час у дорозі залежить від маршруту та ситуації на дорогах; точну точку на карті можна відкрити за посиланням у розділі про локацію.",
         attireKicker: "Святкове вбрання",
         attireTitle: "Вишиванка - за вашим бажанням",
         attireCopy: "Суворого дрес-коду на нашому весіллі не буде. Нам буде дуже приємно бачити гостей у вишиванках, адже вони особливо красиво доповнять теплу українську атмосферу цього дня. Водночас звичайне святкове вбрання для весілля також чудово підійде - найважливіше для нас, щоб ви почувалися комфортно й розділили це свято разом із нами.",
@@ -2111,8 +2363,24 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
       navInvitation: document.getElementById("nav-invitation"),
       navLocation: document.getElementById("nav-location"),
       navWeekend: document.getElementById("nav-weekend"),
+      navTraditions: document.getElementById("nav-traditions"),
       navAttire: document.getElementById("nav-attire"),
       navRsvp: document.getElementById("nav-rsvp"),
+      traditionsKicker: document.getElementById("traditions-kicker"),
+      traditionsTitle: document.getElementById("traditions-title"),
+      traditionsCopy: document.getElementById("traditions-copy"),
+      tradition1Title: document.getElementById("tradition-1-title"),
+      tradition1Copy: document.getElementById("tradition-1-copy"),
+      tradition2Title: document.getElementById("tradition-2-title"),
+      tradition2Copy: document.getElementById("tradition-2-copy"),
+      tradition3Title: document.getElementById("tradition-3-title"),
+      tradition3Copy: document.getElementById("tradition-3-copy"),
+      tradition4Title: document.getElementById("tradition-4-title"),
+      tradition4Copy: document.getElementById("tradition-4-copy"),
+      traditionFamilyTitle: document.getElementById("tradition-family-title"),
+      traditionFamilyCopy: document.getElementById("tradition-family-copy"),
+      tradition5Title: document.getElementById("tradition-5-title"),
+      tradition5Copy: document.getElementById("tradition-5-copy"),
       heroKicker: document.getElementById("hero-kicker"),
       heroDate: document.getElementById("hero-date"),
       heroLocation: document.getElementById("hero-location"),
@@ -2170,12 +2438,27 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
     const venuePhoto1 = document.getElementById("venue-photo-1");
     const venuePhoto2 = document.getElementById("venue-photo-2");
     const venuePhoto3 = document.getElementById("venue-photo-3");
+    const traditionImages = [
+      document.getElementById("tradition-img-1"),
+      document.getElementById("tradition-img-2"),
+      document.getElementById("tradition-img-3"),
+      document.getElementById("tradition-img-4"),
+      document.getElementById("tradition-img-5")
+    ];
+    const traditionAltKeys = [
+      "tradition1Alt",
+      "tradition2Alt",
+      "tradition3Alt",
+      "tradition4Alt",
+      "tradition5Alt"
+    ];
 
     function setLanguage(code) {
       const translation = translations[code] || translations.en;
       document.documentElement.lang = translation.lang;
       document.title = translation.title;
       Object.entries(elements).forEach(([key, element]) => {
+        if (!element) return;
         if (key !== "langSelect" && key !== "mapImage" && key !== "vyshyvankaWomanImage" && key !== "vyshyvankaManImage" && key !== "kidsAttireImage" && translation[key]) {
           element.textContent = translation[key];
         }
@@ -2187,6 +2470,11 @@ Izki offers a warm, nature-filled setting for our wedding days: comfortable acco
       if (venuePhoto1) venuePhoto1.alt = translation.venuePhoto1Alt || "";
       if (venuePhoto2) venuePhoto2.alt = translation.venuePhoto2Alt || "";
       if (venuePhoto3) venuePhoto3.alt = translation.venuePhoto3Alt || "";
+      traditionImages.forEach((img, index) => {
+        if (img && translation[traditionAltKeys[index]]) {
+          img.alt = translation[traditionAltKeys[index]];
+        }
+      });
       elements.rsvpCopy.textContent = translation.rsvpCopy;
       elements.rsvpCopy.hidden = !translation.rsvpCopy;
       elements.langSelect.value = code;

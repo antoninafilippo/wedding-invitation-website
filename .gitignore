@@ -4,6 +4,7 @@ __pycache__/
 # Local Google OAuth credentials and tokens.
 credentials.json
 token.json
+token_guest_management.json
 client_secret*.json
 service-account*.json
 *.pem

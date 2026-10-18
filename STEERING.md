@@ -16,7 +16,7 @@ The current goal is to present an elegant invitation page and collect RSVP respo
 - A read-only response fetcher (`fetch_form_responses.py`) that exports reconciled RSVP guest rows to local private CSV reports.
 - Private invitee cross-check tools that maintain separate Ukrainian and international master lists while producing group-specific and consolidated reports.
 - A one-command refresh workflow (`refresh_invitee_reports.py`, with `refresh_invitee_reports.cmd` as a Windows launcher) that fetches all active forms and regenerates every RSVP report.
-- An invitation page (`index.html`) with the wedding logo/banner, vintage-blue styling, language switching, Izki venue information, the 14–17 May 2027 programme, attire guidance, and RSVP links.
+- An invitation page (`index.html`) with the wedding logo/banner, vintage-blue styling, language switching, Izki venue information, the 14–17 May 2027 programme, an English/Italian-only Ukrainian Wedding 101 guide, attire guidance, and RSVP links.
 - A `form_links.json` file that records generated Google Form URLs and resource IDs.
 - A `README.md` with setup and run instructions.
 - OAuth credentials are stored locally in `credentials.json` and token data in `token.json` after first authorization; planning exports and invitee lists live locally under `private_data/`.
@@ -91,7 +91,7 @@ The current goal is to present an elegant invitation page and collect RSVP respo
 - Form descriptions include a short privacy note; accommodation is provided and vyshyvanka rental is handled directly rather than through the RSVP forms
 - Superseded wedding forms were moved to Google Drive trash through the allowlisted cleanup tool; the three form IDs listed above are the active forms
 - English and Italian copy gives international guests location context plus nearest-airport guidance and a forthcoming arrival/airport form for possible shared van transfers
-- Ukrainian website and form copy is written for guests in Ukraine, names Izki, and omits airport-transfer logistics
+- Ukrainian website copy names Izki in Zakarpattia, notes Antonina is from nearby Ivano-Frankivsk Oblast, and gives domestic driving orientation (Lviv, Ivano-Frankivsk, and eastern Ukraine such as Konotop) rather than airport logistics
 - GitHub Pages deployment is being configured for the custom domain `antoninafilippo.info`
 - Guidance for running the script with the `expenses` Conda environment Python
 - Read-only Google Forms response fetching and local CSV reconciliation for RSVP planning

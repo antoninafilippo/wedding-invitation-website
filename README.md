@@ -158,6 +158,24 @@ To rebuild the reports from the most recently fetched responses without contacti
 
 Avoid `py -3` on this machine unless Python Launcher is configured with a Python 3 install. Also prefer the direct environment Python command above over `conda run -n expenses python create_google_form.py`; `conda run` has hit a Windows Unicode output issue even when the script itself succeeds.
 
+## Guest Demographics
+
+RSVP forms do not collect sex. After responses and invitee reports are current, estimate male/female and children counts with:
+
+```powershell
+& "C:\Users\filip\Miniconda3\envs\expenses\python.exe" classify_guest_demographics.py
+```
+
+The script:
+
+- counts unique expected attendees from affirmative RSVP rows plus `private_data/accepted_invitees.txt`
+- assigns `invitee_group` from the Ukrainian/international master lists and aliases first; otherwise Ukrainian form or Cyrillic names count as Ukrainian, and English/Italian form or Latin-only names count as international
+- infers gender from given names
+- marks children from ages under 18 in the submitted name text, or the word `дитина`
+- writes `private_data/reports/guest_demographics.csv` and prints a Ukrainian/international matrix
+
+The one-command refresh also regenerates this demographics report.
+
 ## Website
 
 Open `index.html` directly in a browser to test the invitation page. The website has static links to the RSVP forms. If you recreate the forms, copy the new URLs from `form_links.json` into the matching links in `index.html`.

@@ -32,7 +32,8 @@ git diff --cached --name-only
 - `fetch_form_responses.py` reads current Google Form responses and writes reconciled guest exports under `private_data/reports/`.
 - `check_ukr_invitees.py` is the shared invitee-matching engine used for the Ukrainian and international reports.
 - `check_all_invitees.py` combines the separate Ukrainian and international master lists into one consolidated report while preserving an `invitee_group` column.
-- `refresh_invitee_reports.py` is the preferred end-to-end workflow: it fetches all active forms, rebuilds the English/Italian response subset, and regenerates all invitee reports.
+- `refresh_invitee_reports.py` is the preferred end-to-end workflow: it fetches all active forms, rebuilds the English/Italian response subset, and regenerates all invitee reports plus guest demographics.
+- `classify_guest_demographics.py` estimates male/female and children counts for expected attendees. Grouping uses master lists/aliases first, then Ukrainian form or Cyrillic vs English/Italian form or Latin-only fallback. Gender is inferred from names; children come from explicit ages or `дитина`. Output: `private_data/reports/guest_demographics.csv`.
 - The refresh summary must report unique guests from affirmative responses as currently coming, plus master-list rows with `counted_present = no` as the practical outstanding count.
 - The refresh summary must also list the last three Google Form responses in chronological order, including submission time, form language, respondent name, attendance, and accompanying guests when present.
 - `refresh_invitee_reports.cmd` is the Windows double-click launcher for the same refresh workflow.
@@ -43,6 +44,7 @@ git diff --cached --name-only
   - `private_data/ukr_invitee_aliases.csv`
   - `private_data/en_it_invitee_aliases.csv`
 - Consolidated reports are written to `private_data/reports/all_invitee_status.csv` and `private_data/reports/all_uncounted_guests.csv`. The uncounted report must include both unmatched respondents and unmatched accompanying guests, distinguished by `guest_roles`.
+- Demographics are written to `private_data/reports/guest_demographics.csv`.
 - Status and uncounted reports include `contact_details` and `contact_source_respondents`. Accompanying guests inherit the contact supplied by the respondent who listed them.
 - To refresh responses and all reports, run:
 

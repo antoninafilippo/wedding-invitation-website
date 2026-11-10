@@ -188,11 +188,13 @@ def refresh_reports(fetch_responses: bool, limit: int) -> None:
         "private_data/reports/en_it_uncounted_guests.csv",
     )
     run_script("check_all_invitees.py")
+    run_script("classify_guest_demographics.py")
     print_planning_summary()
 
     print("\nRefresh complete.")
     print("Main report: private_data/reports/all_invitee_status.csv")
     print("Uncounted guests: private_data/reports/all_uncounted_guests.csv")
+    print("Demographics: private_data/reports/guest_demographics.csv")
 
 
 def main() -> None:

@@ -15,7 +15,8 @@ The current goal is to present an elegant invitation page and collect RSVP respo
 - A guarded cleanup script (`cleanup_google_forms.py`) for moving explicitly verified obsolete wedding forms to Google Drive trash.
 - A read-only response fetcher (`fetch_form_responses.py`) that exports reconciled RSVP guest rows to local private CSV reports.
 - Private invitee cross-check tools that maintain separate Ukrainian and international master lists while producing group-specific and consolidated reports.
-- A one-command refresh workflow (`refresh_invitee_reports.py`, with `refresh_invitee_reports.cmd` as a Windows launcher) that fetches all active forms and regenerates every RSVP report.
+- A one-command refresh workflow (`refresh_invitee_reports.py`, with `refresh_invitee_reports.cmd` as a Windows launcher) that fetches all active forms and regenerates every RSVP report, including inferred gender/children demographics.
+- A demographics classifier (`classify_guest_demographics.py`) that estimates male/female and children counts for expected attendees.
 - An invitation page (`index.html`) with the wedding logo/banner, vintage-blue styling, language switching, Izki venue information, the 14–17 May 2027 programme, an English/Italian-only Ukrainian Wedding 101 guide, attire guidance, and RSVP links.
 - A `form_links.json` file that records generated Google Form URLs and resource IDs.
 - A `README.md` with setup and run instructions.
@@ -63,8 +64,15 @@ The current goal is to present an elegant invitation page and collect RSVP respo
   - fetches responses from all active English, Italian, and Ukrainian forms
   - rebuilds the English/Italian-only reconciled subset
   - regenerates the Ukrainian, international, and consolidated status and uncounted reports
+  - regenerates inferred guest demographics (`guest_demographics.csv`)
   - prints the current affirmative guest count, message acceptances and declines, the practical number of master-list invitees still awaiting an answer, and the last three form responses with submission times
   - supports `--reports-only` to rebuild reports without contacting Google
+- `classify_guest_demographics.py`
+  - builds the unique expected-attendee set from affirmative RSVP rows plus message acceptances
+  - classifies `invitee_group` from master lists/aliases/status first; otherwise uses Ukrainian form or Cyrillic names for Ukrainian, and English/Italian form or Latin-only names for international
+  - infers gender from given-name dictionaries and morphological heuristics (RSVP forms do not collect sex)
+  - marks children from explicit ages under 18 or the word `дитина`
+  - writes `private_data/reports/guest_demographics.csv` and prints a Ukrainian/international matrix
 - `refresh_invitee_reports.cmd`
   - Windows double-click launcher using the local `expenses` Conda environment Python
 - `README.md`
@@ -99,6 +107,7 @@ The current goal is to present an elegant invitation page and collect RSVP respo
 - Consolidated all-invitee matching across all language forms, including cross-language responses
 - Contact details in counted and uncounted reports; accompanying guests inherit the contact supplied by the respondent who listed them
 - One-command and double-click RSVP refresh workflows
+- Inferred gender and children demographics for expected guests, with a Ukrainian/international matrix
 - The website visual system now uses local assets in `decorative-assets/` for embroidery, botanical corners, and Carpathian illustration details, with a warm ivory invitation-card presentation
 - The attire section includes `kids_in_wedding_attire.png` as a personal keepsake image, with the explanatory vyshyvanka text preceding the supporting attire examples in mobile reading order
 
@@ -159,7 +168,8 @@ Resolve-DnsName www.antoninafilippo.info -Type CNAME -Server ns11.domaincontrol.
 ```
 
 - Run `refresh_invitee_reports.py --reports-only` after editing invitee or alias files when the existing reconciled response CSV is already current.
-- The main planning outputs are `private_data/reports/all_invitee_status.csv` and `private_data/reports/all_uncounted_guests.csv`. Keep all contact-bearing reports private and local-only.
+- The main planning outputs are `private_data/reports/all_invitee_status.csv`, `private_data/reports/all_uncounted_guests.csv`, and `private_data/reports/guest_demographics.csv`. Keep all contact-bearing reports private and local-only.
+- Run demographics alone with `& "C:\Users\filip\Miniconda3\envs\expenses\python.exe" classify_guest_demographics.py` after the reconciled guest CSV and invitee status reports are current.
 - The invitation page can be opened directly from `index.html` in a browser.
 - For visual-only revisions, preserve all existing website copy, translations, RSVP logic, links, and section order unless a specific copy or behavior change is requested.
 - The English and Italian invitation card intentionally omit a repeated invitation kicker when the title already communicates the invitation; Ukrainian retains `Запрошуємо Вас` because its title `До нас на весілля` does not duplicate that meaning.

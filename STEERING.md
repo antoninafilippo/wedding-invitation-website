@@ -73,7 +73,8 @@ The current goal is to present an elegant invitation page and collect RSVP respo
   - infers gender from given-name dictionaries and morphological heuristics (RSVP forms do not collect sex)
   - marks children from explicit ages under 18 or the word `дитина`
   - matches planning age ranges from `private_data/ukr_invitee_age_ranges.csv` and `private_data/en_it_invitee_age_ranges.csv`; a sole accompanying +1 inherits the respondent's age range when unmatched
-  - applies optional manual corrections from `private_data/guest_demographics_overrides.csv` for invitee group and/or age range
+  - treats a matched planning age range of `0-18` as a child even when the RSVP text has no explicit age
+  - applies optional manual corrections from `private_data/guest_demographics_overrides.csv` for invitee group and/or age range (for example Cyrillic-named guests who should count as international)
   - writes `private_data/reports/guest_demographics.csv` and prints Ukrainian/international and age-range matrices
 - `refresh_invitee_reports.cmd`
   - Windows double-click launcher using the local `expenses` Conda environment Python
@@ -163,6 +164,7 @@ Resolve-DnsName www.antoninafilippo.info -Type CNAME -Server ns11.domaincontrol.
 - Keep private invitee lists and alias files under `private_data/`; do not commit them. Canonical master lists are `private_data/ukr_invitees.txt` and `private_data/en_it_invitees.txt`; alternate submitted names belong in their corresponding alias CSV files.
 - Track message acceptances locally in `private_data/accepted_invitees.txt`, one invitee per line. Status reports mark these as `response_status = accepted_by_message` and `counted_present = yes` until a later RSVP form match takes precedence.
 - Track message declines locally in `private_data/declined_invitees.txt`, one invitee per line. Status reports mark these as `response_status = declined_by_message`; uncounted master-list invitees not in either message file remain `pending_response`.
+- Keep planning age bands in `private_data/ukr_invitee_age_ranges.csv` and `private_data/en_it_invitee_age_ranges.csv`, and demographics corrections in `private_data/guest_demographics_overrides.csv`. These files are local-only with the rest of `private_data/`.
 - Prefer the complete refresh workflow:
 
 ```powershell

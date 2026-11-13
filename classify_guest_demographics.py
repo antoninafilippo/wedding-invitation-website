@@ -191,6 +191,13 @@ FEMALE_GIVEN = {
     "patrizia",
     "rosanna",
     "roberta",
+    "raffaella",
+    "raffella",
+    "dania",
+    "claudia",
+    "federica",
+    "gigliola",
+    "alicia",
     "lovisa",
 }
 
@@ -274,6 +281,7 @@ MALE_GIVEN = {
     "giovanni",
     "francesco",
     "lorenzo",
+    "luigi",
     "antonio",
     "giuseppe",
     "roberto",
@@ -535,6 +543,8 @@ def assign_age_ranges(rows: list[dict], age_entries: list[dict]) -> None:
         row = rows[row_index]
         row["age_range"] = entry["age_range"]
         row["age_range_source"] = f"list:{entry['invitee_name']}"
+        if entry["age_range"] == "0-18":
+            row["is_child"] = "yes"
         entry["used"] = True
         assigned_rows.add(row_index)
 
@@ -590,6 +600,8 @@ def apply_overrides(rows: list[dict], overrides: list[dict]) -> None:
         if override["age_range"]:
             matched["age_range"] = override["age_range"]
             matched["age_range_source"] = f"override:{override['guest_name']}"
+            if override["age_range"] == "0-18":
+                matched["is_child"] = "yes"
 
 
 def inherit_sole_plus_one_age_ranges(rows: list[dict], people_meta: list[dict]) -> None:

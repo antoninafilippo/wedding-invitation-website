@@ -1,4 +1,4 @@
-"""Infer expected-guest gender and children counts for wedding planning.
+"""Infer expected-guest gender, children, and age-range counts for wedding planning.
 
 Builds a unique expected-attendee list from affirmative RSVP rows plus
 message acceptances, then classifies:
@@ -8,13 +8,16 @@ message acceptances, then classifies:
   English/Italian form or Latin-only name -> international
 - inferred_gender: given-name dictionaries plus morphological heuristics
 - is_child: explicit age under 18, or the word "дитина"
+- age_range: from private planning age-range lists when matched; RSVP ages
+  under 18 map to 0-18; a sole accompanying +1 inherits the respondent's range
 
-Writes a private CSV under private_data/reports/ and prints a summary matrix.
+Writes a private CSV under private_data/reports/ and prints summary matrices.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import difflib
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -29,7 +32,11 @@ DEFAULT_UKR_LIST = ROOT / "private_data/ukr_invitees.txt"
 DEFAULT_EN_LIST = ROOT / "private_data/en_it_invitees.txt"
 DEFAULT_UKR_ALIASES = ROOT / "private_data/ukr_invitee_aliases.csv"
 DEFAULT_EN_ALIASES = ROOT / "private_data/en_it_invitee_aliases.csv"
+DEFAULT_UKR_AGES = ROOT / "private_data/ukr_invitee_age_ranges.csv"
+DEFAULT_EN_AGES = ROOT / "private_data/en_it_invitee_age_ranges.csv"
 DEFAULT_OUTPUT_CSV = ROOT / "private_data/reports/guest_demographics.csv"
+
+AGE_RANGE_ORDER = ["0-18", "18-35", "35-45", "45-60", "60+", "unknown"]
 
 AGE_PATTERNS = [
     re.compile(r"(\d+)\s*(?:р|р\.|роки|років|року)\b", re.I),
@@ -48,11 +55,34 @@ MANUAL_MERGE_KEYS = {
     "ali amr farouk aboulamaim": "ali amaim",
 }
 
+# Extra planning-list aliases used only for age-range matching.
+AGE_MATCH_ALIASES = {
+    "tolo etxaniz ramis": "tolo extaniz ramis",
+    "ali amaim": "ali amr farouk aboulamaim",
+    "адріана кузь": "андріана кузь",
+    "роман листван": "роман листвин",
+    "karina luhanska": "каріна луганська",
+    "katerina sur": "катерина сур",
+    "анна самотовка": "ганна самотовка",
+    "олеся": "олеся побережник",
+    "бурко наталія": "наталія бурко",
+    "бурко володимир": "володимир бурко",
+    "барінова марина": "марина барінова",
+    "бреславська ірина": "ірина бреславська",
+    "козій ольга": "ольга козій",
+    "свирида оксана": "оксана свирида",
+    "свирида степан": "степан свирида",
+    "roberta rombolà": "roberta rombola",
+    "anna-lovisa ahlin": "anna lovisa ahlin",
+    "francesca mastragostino boscotrecase": "francesca mastragostino",
+}
+
 FEMALE_GIVEN = {
     "надія",
     "надя",
     "марія",
     "адріана",
+    "андріана",
     "олеся",
     "дана",
     "марго",
@@ -60,6 +90,7 @@ FEMALE_GIVEN = {
     "віра",
     "ірина",
     "анна",
+    "ганна",
     "вікторія",
     "уляна",
     "софія",
@@ -115,6 +146,7 @@ FEMALE_GIVEN = {
     "злата",
     "сніжана",
     "іванна",
+    "каріна",
     "paloma",
     "francesca",
     "gaia",
@@ -283,6 +315,20 @@ def is_child(raw: str, age: int | None) -> bool:
     return bool(CHILD_WORD.search(raw)) or (age is not None and age < 18)
 
 
+def age_to_range(age: int | None) -> str | None:
+    if age is None:
+        return None
+    if age < 18:
+        return "0-18"
+    if age < 35:
+        return "18-35"
+    if age < 45:
+        return "35-45"
+    if age < 60:
+        return "45-60"
+    return "60+"
+
+
 def tokens(clean_name: str) -> list[str]:
     return [part for part in re.split(r"\s+", clean_name) if part and part.lower() not in SKIP_TOKENS]
 
@@ -419,6 +465,118 @@ def canonical_key(raw: str) -> str:
     return MANUAL_MERGE_KEYS.get(key, key)
 
 
+def load_age_range_entries(*paths: Path) -> list[dict]:
+    entries: list[dict] = []
+    for path in paths:
+        if not path.exists():
+            continue
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                name = (row.get("invitee_name") or "").strip()
+                age_range = (row.get("age_range") or "").strip()
+                if not name or not age_range:
+                    continue
+                cleaned = strip_noise(name)
+                entries.append(
+                    {
+                        "invitee_name": name,
+                        "age_range": age_range,
+                        "norm": normalize_name(cleaned),
+                        "signature": name_signature(cleaned),
+                        "used": False,
+                    }
+                )
+    return entries
+
+
+def match_score(guest_norm: str, guest_sig: str, entry: dict) -> float:
+    if not guest_norm or entry["used"]:
+        return 0.0
+    alias_target = AGE_MATCH_ALIASES.get(guest_norm)
+    if guest_norm == entry["norm"] or alias_target == entry["norm"]:
+        return 1.0
+    if guest_sig and guest_sig == entry["signature"]:
+        return 0.98
+    if alias_target and name_signature(alias_target) == entry["signature"]:
+        return 0.97
+    # Single-token planning names (Gaia, Alessandra) vs fuller guest names.
+    guest_tokens = set(guest_norm.split())
+    entry_tokens = set(entry["norm"].split())
+    if entry_tokens and entry_tokens.issubset(guest_tokens):
+        return 0.92
+    if guest_tokens and guest_tokens.issubset(entry_tokens) and len(guest_tokens) >= 2:
+        return 0.9
+    fuzzy = difflib.SequenceMatcher(None, guest_norm, entry["norm"]).ratio()
+    if fuzzy >= 0.88:
+        return fuzzy
+    return 0.0
+
+
+def assign_age_ranges(rows: list[dict], age_entries: list[dict]) -> None:
+    scored: list[tuple[float, int, int]] = []
+    for row_index, row in enumerate(rows):
+        guest_norm = normalize_name(row["clean_name"])
+        guest_sig = name_signature(row["clean_name"])
+        for entry_index, entry in enumerate(age_entries):
+            score = match_score(guest_norm, guest_sig, entry)
+            if score > 0:
+                scored.append((score, row_index, entry_index))
+
+    scored.sort(key=lambda item: (-item[0], item[1], item[2]))
+    assigned_rows: set[int] = set()
+    for score, row_index, entry_index in scored:
+        if row_index in assigned_rows:
+            continue
+        entry = age_entries[entry_index]
+        if entry["used"]:
+            continue
+        row = rows[row_index]
+        row["age_range"] = entry["age_range"]
+        row["age_range_source"] = f"list:{entry['invitee_name']}"
+        entry["used"] = True
+        assigned_rows.add(row_index)
+
+    for row in rows:
+        if row.get("age_range"):
+            continue
+        from_rsvp = age_to_range(int(row["age_years"]) if row.get("age_years") else None)
+        if from_rsvp:
+            row["age_range"] = from_rsvp
+            row["age_range_source"] = "rsvp_age"
+            if from_rsvp == "0-18":
+                row["is_child"] = "yes"
+
+
+def inherit_sole_plus_one_age_ranges(rows: list[dict], people_meta: list[dict]) -> None:
+    by_key = {canonical_key(person["raw"]): person for person in people_meta}
+    response_groups: dict[str, list[dict]] = defaultdict(list)
+    for row in rows:
+        meta = by_key.get(canonical_key(row["guest_name"]))
+        if not meta:
+            continue
+        response_id = meta.get("response_id", "")
+        if response_id and meta.get("source") == "form":
+            response_groups[response_id].append(row)
+
+    row_by_name = {canonical_key(row["guest_name"]): row for row in rows}
+    for group_rows in response_groups.values():
+        respondents = [row for row in group_rows if row.get("guest_role") == "respondent"]
+        accompanying = [row for row in group_rows if row.get("guest_role") == "accompanying"]
+        if len(respondents) != 1 or len(accompanying) != 1:
+            continue
+        respondent = respondents[0]
+        plus_one = accompanying[0]
+        if plus_one.get("age_range"):
+            continue
+        if not respondent.get("age_range"):
+            continue
+        plus_one["age_range"] = respondent["age_range"]
+        plus_one["age_range_source"] = f"inherited_from:{respondent['guest_name']}"
+
+    # Also inherit for message-accepted people? No response grouping.
+    _ = row_by_name
+
+
 def collect_expected_guests(
     guest_csv: Path,
     accepted_file: Path,
@@ -448,6 +606,8 @@ def collect_expected_guests(
                         "form_code": (row.get("form_code") or "").strip(),
                         "guest_role": (row.get("guest_role") or "").strip(),
                         "source": "form",
+                        "response_id": (row.get("response_id") or "").strip(),
+                        "respondent_name": (row.get("respondent_name") or "").strip(),
                     },
                 )
 
@@ -458,6 +618,8 @@ def collect_expected_guests(
                 "form_code": "message",
                 "guest_role": "accepted_by_message",
                 "source": "message",
+                "response_id": "",
+                "respondent_name": "",
             },
         )
 
@@ -481,12 +643,14 @@ def classify_people(people: list[dict], group_index: dict[str, str]) -> list[dic
                 "given_name_used": given,
                 "is_child": "yes" if child else "no",
                 "age_years": "" if age is None else str(age),
+                "age_range": "",
+                "age_range_source": "",
                 "source": person.get("source", ""),
                 "form_code": person.get("form_code", ""),
                 "guest_role": person.get("guest_role", ""),
+                "response_id": person.get("response_id", ""),
             }
         )
-    results.sort(key=lambda row: (row["invitee_group"], row["inferred_gender"], row["guest_name"].lower()))
     return results
 
 
@@ -501,6 +665,8 @@ def bucket(rows: list[dict]) -> dict[str, int]:
         "boys": sum(1 for row in children if row["inferred_gender"] == "male"),
         "girls": sum(1 for row in children if row["inferred_gender"] == "female"),
         "adults": len(rows) - len(children),
+        "with_age_range": sum(1 for row in rows if row.get("age_range")),
+        "missing_age_range": sum(1 for row in rows if not row.get("age_range")),
     }
 
 
@@ -509,7 +675,7 @@ def print_summary(rows: list[dict]) -> None:
     international = [row for row in rows if row["invitee_group"] == "international"]
 
     print("\nExpected guest demographics")
-    print("GROUP            TOTAL  MALE  FEMALE  CHILDREN  BOYS  GIRLS  ADULTS")
+    print("GROUP            TOTAL  MALE  FEMALE  CHILDREN  BOYS  GIRLS  ADULTS  AGE_KNOWN  AGE_UNKNOWN")
     for label, subset in [
         ("Ukrainian", ukrainian),
         ("International", international),
@@ -519,7 +685,30 @@ def print_summary(rows: list[dict]) -> None:
         print(
             f"{label:<16}{stats['total']:>5}{stats['male']:>6}{stats['female']:>8}"
             f"{stats['children']:>10}{stats['boys']:>6}{stats['girls']:>7}{stats['adults']:>8}"
+            f"{stats['with_age_range']:>11}{stats['missing_age_range']:>12}"
         )
+
+    print("\nAge-range matrix (matched/inferred only shown in ranges; unknown kept separate)")
+    print(
+        f"{'GROUP':<16}{'AGE':<8}{'TOTAL':>6}{'MALE':>7}{'FEMALE':>8}"
+        f"{'CHILDREN':>10}{'BOYS':>6}{'GIRLS':>7}"
+    )
+    for group_label, subset in [
+        ("Ukrainian", ukrainian),
+        ("International", international),
+    ]:
+        for age_range in AGE_RANGE_ORDER:
+            if age_range == "unknown":
+                age_rows = [row for row in subset if not row.get("age_range")]
+            else:
+                age_rows = [row for row in subset if row.get("age_range") == age_range]
+            if not age_rows:
+                continue
+            stats = bucket(age_rows)
+            print(
+                f"{group_label:<16}{age_range:<8}{stats['total']:>6}{stats['male']:>7}{stats['female']:>8}"
+                f"{stats['children']:>10}{stats['boys']:>6}{stats['girls']:>7}"
+            )
 
     unknowns = [row for row in rows if row["inferred_gender"] == "unknown"]
     if unknowns:
@@ -527,12 +716,21 @@ def print_summary(rows: list[dict]) -> None:
         for row in unknowns:
             print(f"- {row['guest_name']} ({row['invitee_group']})")
 
+    missing_ages = [row for row in rows if not row.get("age_range")]
+    if missing_ages:
+        print("\nNo age range matched:")
+        for row in sorted(missing_ages, key=lambda item: (item["invitee_group"], item["guest_name"].lower())):
+            print(f"- [{row['invitee_group']}] {row['guest_name']} | {row['inferred_gender']} | {row['guest_role']}")
+
     children = [row for row in rows if row["is_child"] == "yes"]
     if children:
         print("\nChildren:")
         for row in sorted(children, key=lambda item: (item["age_years"] or "99", item["guest_name"])):
             age = row["age_years"] or "?"
-            print(f"- [{row['invitee_group']}] {row['guest_name']} | {row['inferred_gender']} | age={age}")
+            print(
+                f"- [{row['invitee_group']}] {row['guest_name']} | {row['inferred_gender']} "
+                f"| age={age} | range={row.get('age_range') or '?'} | {row.get('age_range_source') or ''}"
+            )
 
 
 def write_output(rows: list[dict], output_csv: Path) -> None:
@@ -545,19 +743,30 @@ def write_output(rows: list[dict], output_csv: Path) -> None:
         "given_name_used",
         "is_child",
         "age_years",
+        "age_range",
+        "age_range_source",
         "source",
         "form_code",
         "guest_role",
     ]
+    ordered = sorted(
+        rows,
+        key=lambda row: (
+            row["invitee_group"],
+            row.get("age_range") or "zz",
+            row["inferred_gender"],
+            row["guest_name"].lower(),
+        ),
+    )
     with output_csv.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(ordered)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Classify expected wedding guests by group, inferred gender, and children."
+        description="Classify expected wedding guests by group, inferred gender, children, and age range."
     )
     parser.add_argument("--guest-csv", default=str(DEFAULT_GUEST_CSV), help="Reconciled RSVP guest CSV.")
     parser.add_argument("--status-csv", default=str(DEFAULT_STATUS_CSV), help="Consolidated invitee status CSV.")
@@ -566,6 +775,8 @@ def main() -> None:
     parser.add_argument("--en-invitees", default=str(DEFAULT_EN_LIST), help="International master list.")
     parser.add_argument("--ukr-aliases", default=str(DEFAULT_UKR_ALIASES), help="Ukrainian alias CSV.")
     parser.add_argument("--en-aliases", default=str(DEFAULT_EN_ALIASES), help="International alias CSV.")
+    parser.add_argument("--ukr-ages", default=str(DEFAULT_UKR_AGES), help="Ukrainian age-range CSV.")
+    parser.add_argument("--en-ages", default=str(DEFAULT_EN_AGES), help="International age-range CSV.")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT_CSV), help="Demographics CSV output path.")
     args = parser.parse_args()
 
@@ -582,6 +793,9 @@ def main() -> None:
     )
     people = collect_expected_guests(guest_csv, Path(args.accepted))
     rows = classify_people(people, group_index)
+    age_entries = load_age_range_entries(Path(args.ukr_ages), Path(args.en_ages))
+    assign_age_ranges(rows, age_entries)
+    inherit_sole_plus_one_age_ranges(rows, people)
     output_csv = Path(args.output)
     write_output(rows, output_csv)
     print_summary(rows)

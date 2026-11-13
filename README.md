@@ -172,7 +172,8 @@ The script:
 - assigns `invitee_group` from the Ukrainian/international master lists and aliases first; otherwise Ukrainian form or Cyrillic names count as Ukrainian, and English/Italian form or Latin-only names count as international
 - infers gender from given names
 - marks children from ages under 18 in the submitted name text, or the word `дитина`
-- writes `private_data/reports/guest_demographics.csv` and prints a Ukrainian/international matrix
+- matches age ranges from `private_data/ukr_invitee_age_ranges.csv` and `private_data/en_it_invitee_age_ranges.csv`; if an RSVP has exactly one accompanying guest and that guest has no matched range, they inherit the respondent's age range
+- writes `private_data/reports/guest_demographics.csv` and prints Ukrainian/international and age-range matrices
 
 The one-command refresh also regenerates this demographics report.
 

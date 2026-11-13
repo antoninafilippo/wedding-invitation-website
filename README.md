@@ -173,6 +173,7 @@ The script:
 - infers gender from given names
 - marks children from ages under 18 in the submitted name text, or the word `дитина`
 - matches age ranges from `private_data/ukr_invitee_age_ranges.csv` and `private_data/en_it_invitee_age_ranges.csv`; if an RSVP has exactly one accompanying guest and that guest has no matched range, they inherit the respondent's age range
+- applies optional corrections from `private_data/guest_demographics_overrides.csv` when a guest needs a manual group or age-range fix
 - writes `private_data/reports/guest_demographics.csv` and prints Ukrainian/international and age-range matrices
 
 The one-command refresh also regenerates this demographics report.

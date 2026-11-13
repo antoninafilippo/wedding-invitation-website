@@ -10,6 +10,7 @@ message acceptances, then classifies:
 - is_child: explicit age under 18, or the word "дитина"
 - age_range: from private planning age-range lists when matched; RSVP ages
   under 18 map to 0-18; a sole accompanying +1 inherits the respondent's range
+- optional private overrides for invitee_group and/or age_range
 
 Writes a private CSV under private_data/reports/ and prints summary matrices.
 """
@@ -34,6 +35,7 @@ DEFAULT_UKR_ALIASES = ROOT / "private_data/ukr_invitee_aliases.csv"
 DEFAULT_EN_ALIASES = ROOT / "private_data/en_it_invitee_aliases.csv"
 DEFAULT_UKR_AGES = ROOT / "private_data/ukr_invitee_age_ranges.csv"
 DEFAULT_EN_AGES = ROOT / "private_data/en_it_invitee_age_ranges.csv"
+DEFAULT_OVERRIDES = ROOT / "private_data/guest_demographics_overrides.csv"
 DEFAULT_OUTPUT_CSV = ROOT / "private_data/reports/guest_demographics.csv"
 
 AGE_RANGE_ORDER = ["0-18", "18-35", "35-45", "45-60", "60+", "unknown"]
@@ -547,6 +549,49 @@ def assign_age_ranges(rows: list[dict], age_entries: list[dict]) -> None:
                 row["is_child"] = "yes"
 
 
+def load_overrides(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    overrides = []
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
+            name = (row.get("guest_name") or "").strip()
+            if not name:
+                continue
+            overrides.append(
+                {
+                    "guest_name": name,
+                    "norm": normalize_name(strip_noise(name)),
+                    "signature": name_signature(strip_noise(name)),
+                    "invitee_group": (row.get("invitee_group") or "").strip(),
+                    "age_range": (row.get("age_range") or "").strip(),
+                    "notes": (row.get("notes") or "").strip(),
+                }
+            )
+    return overrides
+
+
+def apply_overrides(rows: list[dict], overrides: list[dict]) -> None:
+    for override in overrides:
+        matched = None
+        for row in rows:
+            row_norm = normalize_name(row["clean_name"])
+            row_sig = name_signature(row["clean_name"])
+            if row_norm == override["norm"] or (override["signature"] and row_sig == override["signature"]):
+                matched = row
+                break
+            if override["norm"] and set(override["norm"].split()).issubset(set(row_norm.split())):
+                matched = row
+                break
+        if matched is None:
+            continue
+        if override["invitee_group"] in {"ukrainian", "international"}:
+            matched["invitee_group"] = override["invitee_group"]
+        if override["age_range"]:
+            matched["age_range"] = override["age_range"]
+            matched["age_range_source"] = f"override:{override['guest_name']}"
+
+
 def inherit_sole_plus_one_age_ranges(rows: list[dict], people_meta: list[dict]) -> None:
     by_key = {canonical_key(person["raw"]): person for person in people_meta}
     response_groups: dict[str, list[dict]] = defaultdict(list)
@@ -777,6 +822,11 @@ def main() -> None:
     parser.add_argument("--en-aliases", default=str(DEFAULT_EN_ALIASES), help="International alias CSV.")
     parser.add_argument("--ukr-ages", default=str(DEFAULT_UKR_AGES), help="Ukrainian age-range CSV.")
     parser.add_argument("--en-ages", default=str(DEFAULT_EN_AGES), help="International age-range CSV.")
+    parser.add_argument(
+        "--overrides",
+        default=str(DEFAULT_OVERRIDES),
+        help="Optional guest demographics overrides CSV (group and/or age_range).",
+    )
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT_CSV), help="Demographics CSV output path.")
     args = parser.parse_args()
 
@@ -796,6 +846,7 @@ def main() -> None:
     age_entries = load_age_range_entries(Path(args.ukr_ages), Path(args.en_ages))
     assign_age_ranges(rows, age_entries)
     inherit_sole_plus_one_age_ranges(rows, people)
+    apply_overrides(rows, load_overrides(Path(args.overrides)))
     output_csv = Path(args.output)
     write_output(rows, output_csv)
     print_summary(rows)

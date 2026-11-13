@@ -73,6 +73,7 @@ The current goal is to present an elegant invitation page and collect RSVP respo
   - infers gender from given-name dictionaries and morphological heuristics (RSVP forms do not collect sex)
   - marks children from explicit ages under 18 or the word `дитина`
   - matches planning age ranges from `private_data/ukr_invitee_age_ranges.csv` and `private_data/en_it_invitee_age_ranges.csv`; a sole accompanying +1 inherits the respondent's age range when unmatched
+  - applies optional manual corrections from `private_data/guest_demographics_overrides.csv` for invitee group and/or age range
   - writes `private_data/reports/guest_demographics.csv` and prints Ukrainian/international and age-range matrices
 - `refresh_invitee_reports.cmd`
   - Windows double-click launcher using the local `expenses` Conda environment Python

@@ -206,7 +206,7 @@ https://antoninafilippo.info
 The site is hosted with GitHub Pages from:
 
 ```text
-https://github.com/flanzini/wedding-invitation-website
+https://github.com/antoninafilippo/wedding-invitation-website
 ```
 
 GitHub Pages should use the custom domain:
@@ -222,7 +222,7 @@ A      @      185.199.108.153
 A      @      185.199.109.153
 A      @      185.199.110.153
 A      @      185.199.111.153
-CNAME  www    flanzini.github.io
+CNAME  www    antoninafilippo.github.io
 ```
 
 Do not use GoDaddy forwarding for this site. The old `A @ WebsiteBuilder Site` record and `CNAME www antoninafilippo.info.` should be removed.

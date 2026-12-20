@@ -125,7 +125,7 @@ The current goal is to present an elegant invitation page and collect RSVP respo
 ## Deployment and DNS notes
 
 - Intended public URL: `https://antoninafilippo.info`
-- GitHub repository: `https://github.com/flanzini/wedding-invitation-website`
+- GitHub repository: `https://github.com/antoninafilippo/wedding-invitation-website`
 - GitHub Pages custom domain should be set to `antoninafilippo.info`.
 - GoDaddy forwarding should remain off.
 - Keep GoDaddy `NS` and `SOA` records.
@@ -137,7 +137,7 @@ A      @      185.199.108.153
 A      @      185.199.109.153
 A      @      185.199.110.153
 A      @      185.199.111.153
-CNAME  www    flanzini.github.io
+CNAME  www    antoninafilippo.github.io
 ```
 
 - Useful DNS checks from PowerShell:
@@ -147,7 +147,7 @@ Resolve-DnsName antoninafilippo.info -Type A -Server ns11.domaincontrol.com
 Resolve-DnsName www.antoninafilippo.info -Type CNAME -Server ns11.domaincontrol.com
 ```
 
-- Latest observed state: GoDaddy's authoritative nameserver returned the expected four GitHub Pages `A` records for `antoninafilippo.info` and the expected `www` CNAME to `flanzini.github.io`.
+- Latest observed state: GoDaddy's authoritative nameserver returned the expected four GitHub Pages `A` records for `antoninafilippo.info` and the expected `www` CNAME to `antoninafilippo.github.io`.
 - If GitHub Pages still shows `InvalidDNSError`, it is likely DNS/cache propagation. Wait, then remove and re-add the custom domain in GitHub Pages settings.
 
 ## Usage notes
